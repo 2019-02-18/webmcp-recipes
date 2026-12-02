@@ -1,0 +1,103 @@
+{
+  "$schema": "../../spec/recipe.schema.json",
+  "specVersion": "1.0.0",
+  "id": "github.com",
+  "name": "GitHub",
+  "version": "1.0.0",
+  "description": "Extract repository metadata, issues/PR lists, README content, and trigger GitHub searches via WebMCP.",
+  "author": {
+    "name": "WebMCP Bridge Contributors",
+    "github": "2019-02-18"
+  },
+  "homepage": "https://github.com",
+  "match": {
+    "hosts": ["github.com"]
+  },
+  "tools": [
+    {
+      "name": "github_get_repo_overview",
+      "title": "Get Repository Overview",
+      "description": "Extract the current GitHub repository title, description, star count, and README text.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "steps": [
+        { "action": "pageInfo", "saveAs": "page" },
+        { "action": "extractText", "selector": "[rel='author'], #repository-container-header .author a", "optional": true, "saveAs": "owner" },
+        { "action": "extractText", "selector": "#repository-container-header strong a, strong[itemprop='name'] a, [data-testid='repo-name']", "optional": true, "saveAs": "repoName" },
+        { "action": "extractText", "selector": "#repo-stars-counter-star, #repo-stars-counter-unstar, a[href$='/stargazers'] strong, a[href$='/stargazers'] span.Counter", "optional": true, "saveAs": "stars" },
+        { "action": "extractText", "selector": "article.markdown-body", "optional": true, "saveAs": "readme" }
+      ],
+      "output": {
+        "page": "{{vars.page}}",
+        "owner": "{{vars.owner}}",
+        "repoName": "{{vars.repoName}}",
+        "stars": "{{vars.stars}}",
+        "readme": "{{vars.readme}}"
+      }
+    },
+    {
+      "name": "github_list_issues_or_prs",
+      "title": "List Issues or Pull Requests",
+      "description": "Extract visible issue or pull request titles and links on a GitHub repository list page.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "number",
+            "description": "Maximum number of items to return (default 25)."
+          }
+        }
+      },
+      "steps": [
+        {
+          "action": "extractLinks",
+          "selector": "a[id^='issue_'], a[data-testid='issue-pr-title-link']",
+          "limit": 50,
+          "saveAs": "items"
+        }
+      ],
+      "output": "{{vars.items}}"
+    },
+    {
+      "name": "github_search",
+      "title": "Search GitHub",
+      "description": "Navigate to GitHub global search results for a query.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "GitHub search query (e.g. 'webmcp language:typescript')."
+          }
+        },
+        "required": ["query"]
+      },
+      "steps": [
+        {
+          "action": "navigate",
+          "url": "https://github.com/search?q={{args.query}}"
+        }
+      ],
+      "output": {
+        "navigatedTo": "https://github.com/search?q={{args.query}}"
+      }
+    }
+  ]
+}

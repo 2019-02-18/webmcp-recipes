@@ -1,0 +1,116 @@
+{
+  "specVersion": "1.0.0",
+  "generatedAt": "2026-12-02T02:05:07.577Z",
+  "count": 4,
+  "recipes": [
+    {
+      "id": "github.com",
+      "name": "GitHub",
+      "version": "1.0.0",
+      "description": "Extract repository metadata, issues/PR lists, README content, and trigger GitHub searches via WebMCP.",
+      "hosts": [
+        "github.com"
+      ],
+      "path": "recipes/github.com/recipe.json",
+      "tools": [
+        {
+          "name": "github_get_repo_overview",
+          "title": "Get Repository Overview",
+          "description": "Extract the current GitHub repository title, description, star count, and README text.",
+          "readOnly": true
+        },
+        {
+          "name": "github_list_issues_or_prs",
+          "title": "List Issues or Pull Requests",
+          "description": "Extract visible issue or pull request titles and links on a GitHub repository list page.",
+          "readOnly": true
+        },
+        {
+          "name": "github_search",
+          "title": "Search GitHub",
+          "description": "Navigate to GitHub global search results for a query.",
+          "readOnly": true
+        }
+      ]
+    },
+    {
+      "id": "news.ycombinator.com",
+      "name": "Hacker News",
+      "version": "1.0.0",
+      "description": "Extract frontpage stories, points, and comment threads from Hacker News.",
+      "hosts": [
+        "news.ycombinator.com"
+      ],
+      "path": "recipes/news.ycombinator.com/recipe.json",
+      "tools": [
+        {
+          "name": "hn_list_stories",
+          "title": "List Hacker News Stories",
+          "description": "Extract story titles and links currently visible on Hacker News.",
+          "readOnly": true
+        },
+        {
+          "name": "hn_get_comments",
+          "title": "Get Discussion Comments",
+          "description": "Extract top comments from the current Hacker News item page.",
+          "readOnly": true
+        }
+      ]
+    },
+    {
+      "id": "wikipedia.org",
+      "name": "Wikipedia",
+      "version": "1.0.0",
+      "description": "Extract article headings, infobox tables, section links, and search Wikipedia.",
+      "hosts": [
+        "*.wikipedia.org"
+      ],
+      "path": "recipes/wikipedia.org/recipe.json",
+      "tools": [
+        {
+          "name": "wiki_get_article",
+          "title": "Get Article Content",
+          "description": "Extract the title, lead summary, and infobox table of the current Wikipedia article.",
+          "readOnly": true
+        },
+        {
+          "name": "wiki_search",
+          "title": "Search Wikipedia",
+          "description": "Search for a topic on the current Wikipedia language edition.",
+          "readOnly": true
+        }
+      ]
+    },
+    {
+      "id": "youtube.com",
+      "name": "YouTube",
+      "version": "1.0.0",
+      "description": "Inspect video metadata, channel info, comments, and control playback on YouTube.",
+      "hosts": [
+        "www.youtube.com",
+        "youtube.com"
+      ],
+      "path": "recipes/youtube.com/recipe.json",
+      "tools": [
+        {
+          "name": "youtube_get_video_info",
+          "title": "Get Video Info",
+          "description": "Extract the current YouTube video title, channel name, and description.",
+          "readOnly": true
+        },
+        {
+          "name": "youtube_toggle_playback",
+          "title": "Toggle Play/Pause",
+          "description": "Toggle play or pause on the active YouTube video player.",
+          "readOnly": false
+        },
+        {
+          "name": "youtube_search",
+          "title": "Search YouTube",
+          "description": "Search YouTube for videos matching a query.",
+          "readOnly": true
+        }
+      ]
+    }
+  ]
+}

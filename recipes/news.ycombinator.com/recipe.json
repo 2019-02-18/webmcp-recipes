@@ -1,0 +1,72 @@
+{
+  "$schema": "../../spec/recipe.schema.json",
+  "specVersion": "1.0.0",
+  "id": "news.ycombinator.com",
+  "name": "Hacker News",
+  "version": "1.0.0",
+  "description": "Extract frontpage stories, points, and comment threads from Hacker News.",
+  "author": {
+    "name": "WebMCP Bridge Contributors",
+    "github": "2019-02-18"
+  },
+  "homepage": "https://news.ycombinator.com",
+  "match": {
+    "hosts": ["news.ycombinator.com"]
+  },
+  "tools": [
+    {
+      "name": "hn_list_stories",
+      "title": "List Hacker News Stories",
+      "description": "Extract story titles and links currently visible on Hacker News.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "steps": [
+        {
+          "action": "extractList",
+          "selector": "tr.athing",
+          "limit": 30,
+          "fields": {
+            "title": { "selector": "span.titleline > a" },
+            "url": { "selector": "span.titleline > a", "attribute": "href" }
+          },
+          "saveAs": "stories"
+        }
+      ],
+      "output": "{{vars.stories}}"
+    },
+    {
+      "name": "hn_get_comments",
+      "title": "Get Discussion Comments",
+      "description": "Extract top comments from the current Hacker News item page.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "steps": [
+        {
+          "action": "extractList",
+          "selector": "tr.comtr",
+          "limit": 50,
+          "fields": {
+            "author": { "selector": "a.hnuser" },
+            "text": { "selector": "div.commtext" }
+          },
+          "saveAs": "comments"
+        }
+      ],
+      "output": "{{vars.comments}}"
+    }
+  ]
+}

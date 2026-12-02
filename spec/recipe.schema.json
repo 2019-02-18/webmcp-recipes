@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/2019-02-18/webmcp-recipes/main/spec/recipe.schema.json",
+  "title": "WebMCP Recipe",
+  "description": "Declarative specification for adapting websites into standard WebMCP tools without remotely hosted executable code.",
+  "type": "object",
+  "required": ["$schema", "specVersion", "id", "name", "version", "description", "match", "tools"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "JSON Schema URI for this recipe."
+    },
+    "specVersion": {
+      "type": "string",
+      "const": "1.0.0",
+      "description": "WebMCP Recipe specification version."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$",
+      "description": "Unique recipe identifier, typically the primary domain (e.g. github.com)."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 80,
+      "description": "Human-readable name of the site adapter."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Semantic version of this recipe."
+    },
+    "description": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 300,
+      "description": "Summary of what capabilities this recipe exposes to AI agents."
+    },
+    "author": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "github": { "type": "string" },
+        "url": { "type": "string", "format": "uri" }
+      }
+    },
+    "homepage": {
+      "type": "string",
+      "format": "uri"
+    },
+    "match": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hosts"],
+      "properties": {
+        "hosts": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Hostnames or wildcard subdomains (e.g. 'github.com', '*.wikipedia.org')."
+        },
+        "pathPatterns": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Optional URL path prefixes or regex patterns."
+        }
+      }
+    },
+    "tools": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/tool" }
+    }
+  },
+  "$defs": {
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "description", "inputSchema", "steps"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "Snake-case tool name exposed to WebMCP."
+        },
+        "title": {
+          "type": "string",
+          "description": "Human-friendly display title."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "description": "Clear instruction for AI agents explaining when and how to call this tool."
+        },
+        "annotations": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "readOnlyHint": { "type": "boolean", "default": true },
+            "destructiveHint": { "type": "boolean", "default": false },
+            "idempotentHint": { "type": "boolean", "default": true },
+            "requiresConfirmation": {
+              "type": "boolean",
+              "description": "If true, WebMCP Bridge prompts the user before executing."
+            }
+          }
+        },
+        "inputSchema": {
+          "type": "object",
+          "required": ["type", "properties"],
+          "properties": {
+            "type": { "const": "object" },
+            "properties": { "type": "object" },
+            "required": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/step" }
+        },
+        "output": {
+          "description": "Optional template or variable reference (e.g. '{{vars.result}}') returned as tool output."
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "required": ["action"],
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "extractText",
+            "extractAttribute",
+            "extractTable",
+            "extractList",
+            "extractLinks",
+            "click",
+            "fill",
+            "select",
+            "waitFor",
+            "scroll",
+            "pressKey",
+            "navigate",
+            "pageInfo"
+          ]
+        },
+        "selector": { "type": "string" },
+        "attribute": { "type": "string" },
+        "value": { "type": ["string", "number", "boolean"] },
+        "key": { "type": "string" },
+        "url": { "type": "string" },
+        "multiple": { "type": "boolean" },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 500 },
+        "timeoutMs": { "type": "integer", "minimum": 100, "maximum": 30000 },
+        "fields": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["selector"],
+            "properties": {
+              "selector": { "type": "string" },
+              "attribute": { "type": "string" }
+            }
+          }
+        },
+        "optional": { "type": "boolean" },
+        "saveAs": {
+          "type": "string",
+          "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*$"
+        }
+      }
+    }
+  }
+}

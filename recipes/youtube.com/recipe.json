@@ -1,0 +1,87 @@
+{
+  "$schema": "../../spec/recipe.schema.json",
+  "specVersion": "1.0.0",
+  "id": "youtube.com",
+  "name": "YouTube",
+  "version": "1.0.0",
+  "description": "Inspect video metadata, channel info, comments, and control playback on YouTube.",
+  "author": {
+    "name": "WebMCP Bridge Contributors",
+    "github": "2019-02-18"
+  },
+  "homepage": "https://www.youtube.com",
+  "match": {
+    "hosts": ["www.youtube.com", "youtube.com"]
+  },
+  "tools": [
+    {
+      "name": "youtube_get_video_info",
+      "title": "Get Video Info",
+      "description": "Extract the current YouTube video title, channel name, and description.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "steps": [
+        { "action": "pageInfo", "saveAs": "page" },
+        { "action": "extractText", "selector": "h1.ytd-watch-metadata yt-formatted-string", "optional": true, "saveAs": "title" },
+        { "action": "extractText", "selector": "#owner #channel-name a", "optional": true, "saveAs": "channel" },
+        { "action": "extractText", "selector": "#description-inline-expander", "optional": true, "saveAs": "description" }
+      ],
+      "output": {
+        "page": "{{vars.page}}",
+        "title": "{{vars.title}}",
+        "channel": "{{vars.channel}}",
+        "description": "{{vars.description}}"
+      }
+    },
+    {
+      "name": "youtube_toggle_playback",
+      "title": "Toggle Play/Pause",
+      "description": "Toggle play or pause on the active YouTube video player.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "requiresConfirmation": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "steps": [
+        { "action": "click", "selector": "button.ytp-play-button" }
+      ],
+      "output": { "toggled": true }
+    },
+    {
+      "name": "youtube_search",
+      "title": "Search YouTube",
+      "description": "Search YouTube for videos matching a query.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search keywords."
+          }
+        },
+        "required": ["query"]
+      },
+      "steps": [
+        { "action": "navigate", "url": "https://www.youtube.com/results?search_query={{args.query}}" }
+      ],
+      "output": { "searched": "{{args.query}}" }
+    }
+  ]
+}
